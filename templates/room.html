@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ room.display_name(current_user_id) }} — Nightline{% endblock %}
+{% block content %}
+
+<div class="room-page" data-room-id="{{ room.id }}" data-user-id="{{ current_user_id }}" data-username="{{ current_user.username }}">
+  <div class="room-header">
+    <a href="{{ url_for('dashboard') }}" class="back-link">← back</a>
+    <div class="room-header-info">
+      <span class="room-header-name">{{ room.display_name(current_user_id) }}</span>
+      {% if room.is_group %}
+        <span class="room-header-sub">{{ room.members|length }} members</span>
+      {% else %}
+        {% set other = room.other_member(current_user_id) %}
+        <span class="room-header-sub presence-label" data-user-id="{{ other.id if other else '' }}">
+          {{ 'online' if other and other.is_online else 'offline' }}
+        </span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="message-thread" id="message-thread">
+    <div class="thread-loading">Loading messages…</div>
+  </div>
+
+  <div class="typing-indicator" id="typing-indicator"></div>
+
+  <form class="message-form" id="message-form">
+    <input type="text" id="message-input" placeholder="Type a message…" autocomplete="off" maxlength="2000">
+    <button type="submit" class="btn btn-primary btn-send">send</button>
+  </form>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Nightline{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="ambient-glow"></div>
+<div class="page">
+  {% if current_user.is_authenticated %}
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-dot"></span> Nightline
+    </a>
+    <nav class="site-nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-link">chats</a>
+      <a href="{{ url_for('new_group') }}" class="nav-link">new group</a>
+      <a href="{{ url_for('edit_profile') }}" class="nav-link">profile</a>
+      <a href="{{ url_for('logout') }}" class="nav-link">log out</a>
+    </nav>
+  </header>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

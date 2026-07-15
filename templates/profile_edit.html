@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Your profile — Nightline{% endblock %}
+{% block content %}
+
+<div class="form-page">
+  <h1 class="panel-title">Your profile</h1>
+
+  <form method="post" class="group-form" enctype="multipart/form-data">
+    <label>Photo</label>
+    {% if user.avatar_filename %}
+      <img class="profile-preview" src="{{ url_for('static', filename='uploads/' + user.avatar_filename) }}" alt="Current photo">
+    {% endif %}
+    <input type="file" name="photo" accept="image/png,image/jpeg,image/gif,image/webp">
+
+    <label>Status / bio <span class="label-hint">(shown to other people)</span></label>
+    <input type="text" name="bio" placeholder="What are you up to?" value="{{ user.bio }}" maxlength="200">
+
+    <button type="submit" class="btn btn-primary">save profile</button>
+  </form>
+</div>
+
+{% endblock %}

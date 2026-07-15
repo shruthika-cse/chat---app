@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Chats — Nightline{% endblock %}
+{% block content %}
+
+<div class="dashboard">
+  <section class="chats-panel">
+    <h1 class="panel-title">Your chats</h1>
+
+    <div class="room-list">
+      {% for room in rooms %}
+      {% set last = room.last_message() %}
+      <a href="{{ url_for('view_room', room_id=room.id) }}" class="room-card">
+        <div class="room-avatar {% if room.is_group %}room-avatar-group{% endif %}">
+          {% if room.is_group %}
+            #
+          {% else %}
+            {% set other = room.other_member(current_user.id) %}
+            {% if other and other.avatar_filename %}
+              <img src="{{ url_for('static', filename='uploads/' + other.avatar_filename) }}" alt="{{ other.username }}">
+            {% else %}
+              {{ room.display_name(current_user.id)[0]|upper }}
+            {% endif %}
+          {% endif %}
+        </div>
+        <div class="room-info">
+          <div class="room-top-row">
+            <span class="room-name">{{ room.display_name(current_user.id) }}</span>
+            {% if last %}<span class="room-time">{{ last.created_at.strftime('%I:%M %p') }}</span>{% endif %}
+          </div>
+          <p class="room-preview">
+            {% if last %}
+              {% if last.sender_id == current_user.id %}you: {% endif %}{{ last.content[:60] }}
+            {% else %}
+              No messages yet — say hi!
+            {% endif %}
+          </p>
+        </div>
+      </a>
+      {% else %}
+      <div class="empty-state">
+        <p>No chats yet.</p>
+        <p>Start one from the people list →</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="people-panel">
+    <h2 class="panel-title panel-title-sm">People</h2>
+    <div class="people-list">
+      {% for user in other_users %}
+      <a href="{{ url_for('start_dm', user_id=user.id) }}" class="person-card">
+        <div class="person-avatar">
+          {% if user.avatar_filename %}
+            <img src="{{ url_for('static', filename='uploads/' + user.avatar_filename) }}" alt="{{ user.username }}">
+          {% else %}
+            {{ user.username[0]|upper }}
+          {% endif %}
+          <span class="presence-dot {{ 'presence-online' if user.is_online else 'presence-offline' }}" data-user-id="{{ user.id }}"></span>
+        </div>
+        <div class="person-info">
+          <span class="person-name">{{ user.username }}</span>
+          {% if user.bio %}<span class="person-bio">{{ user.bio }}</span>{% endif %}
+        </div>
+      </a>
+      {% else %}
+      <p class="empty-note">No other users yet. Invite a friend to register!</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/presence.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in — Nightline{% endblock %}
+{% block content %}
+
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <span class="brand-dot brand-dot-lg"></span>
+    <h1>Nightline</h1>
+    <p class="auth-tagline">Where the conversation stays open.</p>
+  </div>
+  <form method="post" class="auth-form">
+    <label>Username</label>
+    <input type="text" name="username" required autofocus>
+    <label>Password</label>
+    <input type="password" name="password" required>
+    <button type="submit" class="btn btn-primary">log in</button>
+  </form>
+  <p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</div>
+
+{% endblock %}
